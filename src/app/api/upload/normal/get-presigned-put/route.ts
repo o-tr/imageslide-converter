@@ -1,3 +1,4 @@
+import { PENDING_UPLOAD_TAG } from "@/const/config";
 import { ActualFileSizeLimit } from "@/const/convert";
 import { S3_NORMAL_BUCKET, S3_NORMAL_PUBLIC_BASE_URL } from "@/const/env";
 import { getSession } from "@/lib/iron-session";
@@ -18,10 +19,14 @@ const generatePreSignedPutUrl = async (
     // Signed into the URL as x-amz-checksum-sha256, so the storage verifies the
     // uploaded body against the hash the client computed.
     ChecksumSHA256: checksumSha256,
-    Tagging: "registered=false",
+    Tagging: PENDING_UPLOAD_TAG,
     ContentType: "text/plain",
   });
-  return await getSignedUrl(s3NormalClient, command, { expiresIn: 3600 });
+  return await getSignedUrl(s3NormalClient, command, {
+    expiresIn: 3600,
+    // SeaweedFS reads PUT tags from the request header.
+    unhoistableHeaders: new Set(["x-amz-tagging"]),
+  });
 };
 
 const GetPreSignedPutSchema = z.object({

@@ -4,6 +4,7 @@ import { DeckCraftSessionAtom } from "@/atoms/deckcraft";
 import { OutputFileNameAtom, SelectedFilesAtom } from "@/atoms/file-drop";
 import { useRouter } from "@/compat/navigation";
 import { Alert, Button } from "@/components/primitives";
+import { PENDING_UPLOAD_TAG } from "@/const/config";
 import { getNormalFileId } from "@/lib/service/getNormalFileId";
 import { getNormalPreSignedPut } from "@/lib/service/getNormalPreSignedPut";
 import { postRegisterFile } from "@/lib/service/postRegisterFile";
@@ -61,7 +62,10 @@ export const Upload: FC = () => {
         setStage(currentStage);
         await axios.put(preSignedPut.url, file, {
           signal: controller.signal,
-          headers: { "Content-Type": "application/octet-stream" },
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "x-amz-tagging": PENDING_UPLOAD_TAG,
+          },
           onUploadProgress: (event) => {
             if (!cancelled)
               setProgress(
