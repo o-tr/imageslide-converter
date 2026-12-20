@@ -1,3 +1,5 @@
+export const PENDING_UPLOAD_TAG = "registered=false";
+
 export const GIF_SIZE_CAP = 20 * 1024 * 1024; // 20 MB — shared by the proxy and client GIF reader
 
 export const IMAGE_DIFF_THRESHOLD = 10;
